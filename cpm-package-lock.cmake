@@ -4,7 +4,7 @@
 # doctest
 CPMDeclarePackage(doctest
   NAME doctest
-  GIT_TAG v2.4.12
+  GIT_TAG v2.5.3
   GITHUB_REPOSITORY doctest/doctest
   OPTIONS
     "DOCTEST_NO_INSTALL On"

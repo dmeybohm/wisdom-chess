@@ -199,7 +199,9 @@ wisdom_chess_enable_warnings(WisdomChessQml)
 if(MSVC)
     # Qt 6.9's generated QML cache code instantiates Qt templates that emit
     # C4702 inside Qt headers. /external:W0 does not suppress those warnings.
-    target_compile_options(WisdomChessQml PRIVATE /wd4702)
+    # The generated code also omits a `template` keyword that MSVC 14.52
+    # asks for with C4864.
+    target_compile_options(WisdomChessQml PRIVATE /wd4702 /wd4864)
 endif()
 target_compile_definitions(WisdomChessQml
     PRIVATE MAIN_QML_FILE="${MAIN_QML_FILE}")
