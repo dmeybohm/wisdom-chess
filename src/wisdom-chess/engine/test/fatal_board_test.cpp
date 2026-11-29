@@ -42,7 +42,8 @@ namespace
 
     FATAL_CASE(
         "color-index-without-color",
-        R"re(Precondition failed at .*piece\.hpp:[0-9]+: who == Color::White \|\| who == Color::Black)re"
+        R"re(Assertion failed at .*piece\.hpp:[0-9]+: who == Color::White \|\| who == Color::Black)re",
+        Debugging
     )
     {
         Color color = corruptColor();
@@ -51,7 +52,8 @@ namespace
 
     FATAL_CASE(
         "colored-piece-without-color",
-        R"re(Precondition failed at .*piece\.hpp:[0-9]+: color == Color::White \|\| color == Color::Black)re"
+        R"re(Assertion failed at .*piece\.hpp:[0-9]+: color == Color::White \|\| color == Color::Black)re",
+        Debugging
     )
     {
         Color color = corruptColor();
