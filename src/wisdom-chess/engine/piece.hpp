@@ -176,7 +176,7 @@ namespace wisdom
     colorIndex (Color who) noexcept
         -> ColorIndex
     {
-        EXPECTS( who == Color::White || who == Color::Black );
+        ASSERT( who == Color::White || who == Color::Black );
         return to_unsigned_debug<ColorIndex> (to_int (who) - 1);
     }
 
@@ -246,7 +246,7 @@ namespace wisdom
         make (Color color, Piece piece_type) noexcept
             -> ColoredPiece
         {
-            EXPECTS( color == Color::White || color == Color::Black );
+            ASSERT( color == Color::White || color == Color::Black );
             ASSERT( piece_type >= Piece::Pawn && piece_type <= Piece::King );
             auto piece_as_int = to_int (piece_type);
             return ColoredPiece {
