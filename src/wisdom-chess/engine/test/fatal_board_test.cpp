@@ -62,7 +62,8 @@ namespace
 
     FATAL_CASE(
         "pawn-direction-without-color",
-        R"re(Precondition failed at .*coord\.hpp:[0-9]+: color == Color::Black \|\| color == Color::White)re"
+        R"re(Assertion failed at .*coord\.hpp:[0-9]+: color == Color::Black \|\| color == Color::White)re",
+        Debugging
     )
     {
         Color color = corruptColor();
