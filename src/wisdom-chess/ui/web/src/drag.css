@@ -1,0 +1,34 @@
+.board {
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* A finger on a piece drags it instead of scrolling the page. */
+.piece {
+    touch-action: none;
+}
+
+.piece:not(.dragging) {
+    transition:
+        transform 560ms ease-in-out 520ms,
+        background-color 70ms,
+        top ease-in-out 160ms,
+        left ease-in-out 160ms,
+        translate ease-in-out 160ms;
+}
+
+.piece.dragging {
+    z-index: 1;
+    cursor: grabbing;
+}
+
+.square.drag-over {
+    box-shadow: inset 0 0 0 3px var(--square-focused);
+}
+
+.demo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--item-spacing);
+}

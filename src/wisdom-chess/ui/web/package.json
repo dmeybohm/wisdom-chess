@@ -1,0 +1,20 @@
+{
+  "name": "wisdom-chess-web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "format": "prettier --write src \"*.ts\"",
+    "format:check": "prettier --check src \"*.ts\"",
+    "test": "vitest"
+  },
+  "devDependencies": {
+    "jsdom": "^31.0.1",
+    "prettier": "3.10.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.0"
+  }
+}
