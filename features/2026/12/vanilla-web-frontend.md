@@ -261,8 +261,12 @@ Not in this branch:
   through a CSS transition.
 - A second review finding: a mouse press without pointer capture (on an
   empty square, or on a piece before it drags) released off the board
-  left the press stored, and `drag.ts` then ignored every later press. A
-  new `pointerdown` from the same pointer now cancels a stored press,
-  since a mouse or pen cannot be pressed again without a release. That
-  covers a release anywhere the board does not see, outside the window
-  too, where capturing at the press would not be testable in jsdom.
+  left the press stored, and `drag.ts` then ignored every later press. The
+  first fix cancelled a stored press on a new press from the same
+  pointer, but the next press can be a touch with another id, and ids
+  are not reused reliably. Now `pointerup` and `pointercancel` are heard
+  on the window, so a release anywhere ends the press, and any new
+  primary press ends a stored one whose release was never reported. A
+  second finger is not primary and is still ignored. Without the window
+  listeners, a stored press on a movable piece started a drag on a later
+  hover with no button down.

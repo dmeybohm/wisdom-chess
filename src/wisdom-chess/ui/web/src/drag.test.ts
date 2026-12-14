@@ -267,6 +267,32 @@ describe('attachBoardDrag', () => {
         expect(options.onClick).not.toHaveBeenCalled()
     })
 
+    it('takes a press from another pointer after one released off the board', () => {
+        const square = addSquare(board, 'e4')
+        pointer(square, 'pointerdown', centerOf('e4'), { pointerType: 'mouse' })
+        pointer(document.body, 'pointerup', { clientX: 0, clientY: 0 }, { pointerType: 'mouse' })
+
+        drag('e2', 'e4', { pointerId: 7, pointerType: 'touch' })
+        expect(options.onDrop).toHaveBeenCalledWith('e2', 'e4')
+    })
+
+    it('takes a press from another pointer after a release that was never reported', () => {
+        const square = addSquare(board, 'e4')
+        pointer(square, 'pointerdown', centerOf('e4'))
+
+        drag('e2', 'e4', { pointerId: 7, pointerType: 'touch' })
+        expect(options.onDrop).toHaveBeenCalledWith('e2', 'e4')
+    })
+
+    it('does not drag a piece released off the board when the pointer moves over it later', () => {
+        pointer(piece, 'pointerdown', centerOf('e2'))
+        pointer(document.body, 'pointerup', { clientX: 0, clientY: 0 })
+        pointer(board, 'pointermove', centerOf('e4'))
+
+        expect(piece.classList.contains('dragging')).toBe(false)
+        expect(piece.style.translate).toBe('')
+    })
+
     it('puts back a dragged piece whose release was missed', () => {
         pointer(piece, 'pointerdown', centerOf('e2'))
         pointer(board, 'pointermove', centerOf('e4'))

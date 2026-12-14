@@ -106,8 +106,9 @@ export function attachBoardDrag(options: BoardDragOptions): () => void {
     }
 
     function onPointerDown(event: PointerEvent) {
-        // A pointer pressed again was released where the board did not see it.
-        if (press && event.pointerId === press.pointerId) {
+        // A new press means the last one ended, even if its release was never
+        // reported. A second finger is not primary, and does not end it.
+        if (press && event.isPrimary) {
             cancelPress()
         }
         if (press || !event.isPrimary || event.button !== 0) {
@@ -197,8 +198,9 @@ export function attachBoardDrag(options: BoardDragOptions): () => void {
 
     board.addEventListener('pointerdown', onPointerDown)
     board.addEventListener('pointermove', onPointerMove)
-    board.addEventListener('pointerup', onPointerUp)
-    board.addEventListener('pointercancel', onPointerCancel)
+    // A press can end off the board, where only the window sees it.
+    window.addEventListener('pointerup', onPointerUp)
+    window.addEventListener('pointercancel', onPointerCancel)
     board.addEventListener('transitionrun', onTransition)
     board.addEventListener('transitionend', onTransition)
     board.addEventListener('transitioncancel', onTransition)
@@ -206,8 +208,8 @@ export function attachBoardDrag(options: BoardDragOptions): () => void {
     return () => {
         board.removeEventListener('pointerdown', onPointerDown)
         board.removeEventListener('pointermove', onPointerMove)
-        board.removeEventListener('pointerup', onPointerUp)
-        board.removeEventListener('pointercancel', onPointerCancel)
+        window.removeEventListener('pointerup', onPointerUp)
+        window.removeEventListener('pointercancel', onPointerCancel)
         board.removeEventListener('transitionrun', onTransition)
         board.removeEventListener('transitionend', onTransition)
         board.removeEventListener('transitioncancel', onTransition)
