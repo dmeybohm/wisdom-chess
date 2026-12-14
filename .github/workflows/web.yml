@@ -31,9 +31,7 @@ jobs:
         with:
           node-version: 22
           cache: 'npm'
-          cache-dependency-path: |
-            src/wisdom-chess/ui/web/package-lock.json
-            src/wisdom-chess/ui/react/package-lock.json
+          cache-dependency-path: src/wisdom-chess/ui/web/package-lock.json
 
       # Install Qt for QML WASM build
       # Qt >= 6.7 WASM packages live under host 'all_os' / target 'wasm'.
@@ -96,27 +94,6 @@ jobs:
 
       - name: Prepare Front-end Distribution
         run: scripts/prepare-react-dist.sh build src/wisdom-chess/ui/web
-
-      # The React frontend is checked until it is removed; it is not deployed.
-      - name: Install React Dependencies
-        working-directory: src/wisdom-chess/ui/react
-        run: npm ci
-
-      - name: Check React's Generated WASM Types
-        working-directory: src/wisdom-chess/ui/react
-        run: npm run check:wasm-types
-
-      - name: Check React Formatting
-        working-directory: src/wisdom-chess/ui/react
-        run: npm run format:check
-
-      - name: Test React Front-end
-        working-directory: src/wisdom-chess/ui/react
-        run: npm run test -- --run
-
-      - name: Build React Front-end
-        working-directory: src/wisdom-chess/ui/react
-        run: npm run build
 
       - name: Build QML WASM
         run: scripts/build-qml-wasm.sh build-qml ${{ github.workspace }} ${{ env.QT_ROOT_DIR }}

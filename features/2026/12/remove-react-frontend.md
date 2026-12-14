@@ -1,0 +1,31 @@
+# Removing the React frontend
+
+## Motivation
+
+`vanilla-web-frontend.md` replaced the React frontend with `ui/web`,
+which the site now deploys, and left `ui/react` in the tree until the new
+one had shipped. This branch is the follow-up that log lists.
+
+## Design
+
+- Delete `src/wisdom-chess/ui/react`, its CI steps, its Dependabot entry
+  and its `.gitignore` lines.
+- The loader calls `window.startWisdomChess()` only.
+- Rename what still says React for the one web frontend:
+  - `WISDOM_CHESS_REACT_UI` becomes `WISDOM_CHESS_WEB_UI`, and
+    `WISDOM_CHESS_REACT_BUILD_INTEGRATED` becomes
+    `WISDOM_CHESS_WEB_BUILD_INTEGRATED`. There is no alias for the old
+    names: a cache that sets one gets CMake's warning that the variable
+    was not used, and the default applies.
+  - `scripts/build-react-wasm.sh` becomes `build-web-wasm.sh`, and
+    `prepare-react-dist.sh` becomes `prepare-web-dist.sh`.
+  - Comments and docs that say React.
+- `scripts/run-engine-match.sh` builds old commits, which know only the
+  old option name, so it passes both.
+- Feature logs are history and keep the names they were written with.
+
+## Implementation Progress
+
+### Session #1
+
+- Created the branch from `vanilla-web-frontend` at `80b2047d`.
