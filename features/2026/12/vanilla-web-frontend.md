@@ -138,12 +138,43 @@ calls them. `ReactWindow` becomes part of `WisdomWindow`.
   `dragging` class, a press on the promotion dialog does not reach the
   board.
 
+### Deployed-page smoke test
+
+The Vitest suites run against test doubles of the module, and
+`verify-deployment.sh` checks that files exist and how they are named.
+Neither notices a page that stays blank because the module, the loader
+or the start hook failed, and this branch changes the last two.
+
+`ui/web/scripts/smoke-test.mjs <dir>` covers that:
+
+- It serves the directory over HTTP on a free local port with the
+  `Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy`
+  headers the WASM workers need. `_headers` is Netlify's format and no
+  local server reads it.
+- It opens the page in headless Chrome through `puppeteer-core`, a
+  development dependency that drives the browser already on the machine
+  (`CHROME_PATH`, else the usual locations) and downloads none.
+- It waits for the board and its 32 pieces, moves e2 to e4 with real
+  pointer input, and waits for the pawn on e4 and for the engine's
+  reply, which shows the worker started too.
+- A page error, a console error or a failed request fails it, as does a
+  timeout.
+
+`web.yml` runs it on the assembled `deploy` directory after
+`verify-deployment.sh` and before the deploy steps. `npm run smoke`
+runs it locally against `dist/` after `prepare-react-dist.sh`.
+
 ### Build, CI and deployment
 
 - `ui/web/CMakeLists.txt` mirrors `ui/react`'s: `wisdom-chess-web-ui`,
   `wisdom-chess-web-ui-dev`, and a target that copies the loader, the
   hashed WASM files and `glue.js` into `ui/web/public`.
   `wisdom-chess-web` is already the WASM executable's name.
+- Only one frontend installs to `share/wisdom-chess/web`, the one that
+  is deployed. That is `ui/web` once the deploy switches, so its
+  `install()` rule is added and `ui/react`'s is removed in the same
+  commit; two rules for one destination would mix the two `dist/`
+  directories.
 - Both frontends stay under `WISDOM_CHESS_REACT_UI` and
   `WISDOM_CHESS_REACT_BUILD_INTEGRATED` for now. Renaming the options
   touches the installer workflow and several scripts, and belongs with
@@ -182,5 +213,7 @@ Not in this branch:
 ### Session #1
 
 - Read the prototype and the React frontend, and wrote this plan.
+- Review of the plan added the single install destination and the
+  deployed-page smoke test.
 - Created the branch from `pointer-drag-prototype` with `main` merged
   in. No code yet.
