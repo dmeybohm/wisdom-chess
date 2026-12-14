@@ -8,9 +8,9 @@
 #   2. Copies files (with original names) to OUTPUT_DIR
 #   3. Generates index.html from template with query param hashes
 #
-# Note: Unlike React, we can't rename QML WASM files because Qt's generated
-# JavaScript loads the WASM file by its original name. Instead, we use
-# query parameters for cache busting.
+# Note: Unlike the web frontend's engine, we can't rename QML WASM files
+# because Qt's generated JavaScript loads the WASM file by its original
+# name. Instead, we use query parameters for cache busting.
 
 if(NOT CMAKE_SCRIPT_MODE_FILE)
     message(FATAL_ERROR "This script must be run with cmake -P")

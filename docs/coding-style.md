@@ -2,8 +2,8 @@
 
 The C++ layout here is not what a formatter produces by default, so this
 page lists it. Where a rule of the style linter (`scripts/linter`)
-enforces a convention, its name is given in brackets. The React frontend
-is formatted by Prettier instead (`src/wisdom-chess/ui/react/.prettierrc.json`).
+enforces a convention, its name is given in brackets. The web frontend
+is formatted by Prettier instead (`src/wisdom-chess/ui/web/.prettierrc.json`).
 
 ## Running the linter
 

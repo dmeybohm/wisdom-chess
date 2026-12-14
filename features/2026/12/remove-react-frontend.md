@@ -29,3 +29,12 @@ one had shipped. This branch is the follow-up that log lists.
 ### Session #1
 
 - Created the branch from `vanilla-web-frontend` at `80b2047d`.
+- Removed `ui/react` and renamed the options, the two scripts and the
+  wording, as designed. `prepare-web-dist.sh` now defaults to `ui/web`;
+  it defaulted to `ui/react`.
+- Checked: a fresh Emscripten build through `build-web-wasm.sh` with the
+  new option names configures without warnings and builds `ui/web`;
+  `prepare-web-dist.sh` with no directory argument prepares it; the smoke
+  test passes on it; the 88 Vitest cases pass. A native configure still
+  adds the `WebGame` tests under `WISDOM_CHESS_WEB_UI`, and their 16
+  doctest cases and two fatal cases pass.

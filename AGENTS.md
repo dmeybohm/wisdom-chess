@@ -259,9 +259,8 @@ never one that touches our own code.
 
 The web frontend's TypeScript types are generated from
 `src/wisdom-chess/ui/wasm/wisdom-chess.idl`. After changing the IDL, run
-`npm run generate:wasm-types` in `src/wisdom-chess/ui/web`, and in
-`src/wisdom-chess/ui/react` until it is removed, and commit the result; CI
-fails if either is stale. Use enum types in the IDL, not `long`.
+`npm run generate:wasm-types` in `src/wisdom-chess/ui/web` and commit the
+result; CI fails if it is stale. Use enum types in the IDL, not `long`.
 
 ## Transposition table
 

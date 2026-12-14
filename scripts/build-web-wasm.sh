@@ -1,6 +1,6 @@
 #!/bin/bash
-# Build React WASM library
-# Usage: ./scripts/build-react-wasm.sh <build-dir> <source-dir> <build-type>
+# Build the web frontend's WASM engine
+# Usage: ./scripts/build-web-wasm.sh <build-dir> <source-dir> <build-type>
 #
 # Parameters:
 #   BUILD_DIR   - Directory for CMake build output (e.g., "build")
@@ -13,7 +13,7 @@ BUILD_DIR="${1:-build}"
 SOURCE_DIR="${2:-.}"
 BUILD_TYPE="${3:-RelWithDebInfo}"
 
-echo "=== Building React WASM Library ==="
+echo "=== Building Web WASM Engine ==="
 echo "Build directory: $BUILD_DIR"
 echo "Source directory: $SOURCE_DIR"
 echo "Build type: $BUILD_TYPE"
@@ -39,6 +39,6 @@ echo "Building..."
 cmake --build "$BUILD_DIR" --config "$BUILD_TYPE" -j 4
 
 echo ""
-echo "=== React WASM build complete ==="
+echo "=== Web WASM build complete ==="
 echo "Build output in: $BUILD_DIR/src/wisdom-chess/ui/wasm/"
 ls -la "$BUILD_DIR/src/wisdom-chess/ui/wasm/hashed/" 2>/dev/null || echo "(hashed directory not found)"

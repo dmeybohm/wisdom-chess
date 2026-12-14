@@ -42,7 +42,7 @@ jobs:
         run: cmake --build ${{ github.workspace }}/build --target lint
 
   # One RelWithDebInfo build per platform: it is the configuration the
-  # React WASM build deploys. Release is covered once, in
+  # web WASM build deploys. Release is covered once, in
   # build-release-debug-filc.
   build:
     runs-on: ${{ matrix.os }}

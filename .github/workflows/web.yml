@@ -59,15 +59,15 @@ jobs:
           ls -la $QT_ROOT_DIR || true
           find $QT_ROOT_DIR -name "*.cmake" -path "*/lib/cmake/Qt6/*" | head -5 || true
 
-      - name: Build React WASM
-        run: scripts/build-react-wasm.sh build ${{ github.workspace }} RelWithDebInfo
+      - name: Build Web WASM
+        run: scripts/build-web-wasm.sh build ${{ github.workspace }} RelWithDebInfo
         env:
           WISDOM_CHESS_WERROR: On
 
       - name: Test Engine Under WASM
         run: |
           emcmake cmake -B build-wasm-tests -S . -DCMAKE_BUILD_TYPE=Release \
-            -DWISDOM_CHESS_QML_UI=Off -DWISDOM_CHESS_REACT_BUILD_INTEGRATED=Off \
+            -DWISDOM_CHESS_QML_UI=Off -DWISDOM_CHESS_WEB_BUILD_INTEGRATED=Off \
             -DWISDOM_CHESS_WERROR=On
           cmake --build build-wasm-tests -j 4
           ctest --test-dir build-wasm-tests --output-on-failure -j 4
@@ -93,7 +93,7 @@ jobs:
         run: npm run build
 
       - name: Prepare Front-end Distribution
-        run: scripts/prepare-react-dist.sh build src/wisdom-chess/ui/web
+        run: scripts/prepare-web-dist.sh build src/wisdom-chess/ui/web
 
       - name: Build QML WASM
         run: scripts/build-qml-wasm.sh build-qml ${{ github.workspace }} ${{ env.QT_ROOT_DIR }}
