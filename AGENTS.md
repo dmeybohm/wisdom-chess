@@ -89,7 +89,7 @@ committing C++. The conventions below are about what the code does.
 - Create a `Game` through its factory functions (`createStandardGame`,
   `createGameFromFen`, ...); its constructors are private. Other classes
   keep plain constructors.
-- Frontends (console, QML, WASM/React) observe the game through
+- Frontends (console, QML, WASM/web) observe the game through
   `GameStatusUpdate`; a change to the `Game` API has to reach all of them.
   A frontend sees the engine only through `Game` and the value types: the
   linter's `engine-include` rule lists the engine headers it may include,
@@ -257,10 +257,11 @@ never one that touches our own code.
 
 ### WASM types
 
-The React frontend's TypeScript types are generated from
+The web frontend's TypeScript types are generated from
 `src/wisdom-chess/ui/wasm/wisdom-chess.idl`. After changing the IDL, run
-`npm run generate:wasm-types` in `src/wisdom-chess/ui/react` and commit the result; CI
-fails if it is stale. Use enum types in the IDL, not `long`.
+`npm run generate:wasm-types` in `src/wisdom-chess/ui/web`, and in
+`src/wisdom-chess/ui/react` until it is removed, and commit the result; CI
+fails if either is stale. Use enum types in the IDL, not `long`.
 
 ## Transposition table
 

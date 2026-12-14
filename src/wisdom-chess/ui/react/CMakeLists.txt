@@ -88,11 +88,3 @@ add_custom_target(
     ALL
     DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/public/.wasm-files-copied
 )
-
-# Install target for production build output
-if(WISDOM_CHESS_REACT_BUILD_INTEGRATED)
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/dist/
-        DESTINATION ${CMAKE_INSTALL_PREFIX}/share/wisdom-chess/web
-        OPTIONAL  # Only install if dist directory exists
-    )
-endif()

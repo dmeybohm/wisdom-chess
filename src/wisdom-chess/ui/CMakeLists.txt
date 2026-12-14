@@ -45,6 +45,7 @@ endif()
 if (EMSCRIPTEN AND WISDOM_CHESS_REACT_UI)
     add_subdirectory(wasm)
     add_subdirectory(react)
+    add_subdirectory(web)
 endif()
 
 # WebGame needs no Emscripten, so its tests also run in native builds.

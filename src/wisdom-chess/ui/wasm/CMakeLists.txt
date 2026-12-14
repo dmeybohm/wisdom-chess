@@ -35,9 +35,11 @@ add_executable(wisdom-chess-web
         webidl_glue_wrapper.cpp
         game_model.cpp)
 
-# Make sure the target dependencies are included:
+# Make sure the target dependencies are included. The loader template and
+# its script are here so that the POST_BUILD step below, which fills the
+# template in, runs again when either changes.
 set_target_properties(wisdom-chess-web PROPERTIES
-    LINK_DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/glue.js
+    LINK_DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/glue.js;${CMAKE_CURRENT_SOURCE_DIR}/wisdom-chess-load.js.in;${CMAKE_SOURCE_DIR}/cmake/ProcessWasmFiles.cmake"
 )
 
 target_link_libraries(wisdom-chess-web PRIVATE wisdom::chess wisdom::viewmodel)
