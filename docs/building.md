@@ -12,7 +12,7 @@ the web version needs no install at all.
   their tests (CI uses 6.9; `scripts/install-ci-qt.sh` installs a
   matching one)
 - **Emscripten SDK** for either web build
-- **Node.js** for the React frontend
+- **Node.js** for the web frontend
 
 The engine's other dependencies (doctest, nanobench, tl::expected) are
 fetched by [CPM](https://github.com/cpm-cmake/CPM.cmake) at configure
@@ -35,7 +35,7 @@ The same build produces `wisdom-chess-uci`, a
 that plays in any chess GUI, next to the console binary under
 `build/src/wisdom-chess/ui/uci/`.
 
-## Web version (React + WebAssembly)
+## Web version (WebAssembly)
 
 1. **Install the Emscripten SDK**:
    ```bash
@@ -46,27 +46,39 @@ that plays in any chess GUI, next to the console binary under
    source ./emsdk_env.sh
    ```
 
-2. **Build the WebAssembly engine and the React frontend together**:
+2. **Build the WebAssembly engine and the web frontend together**:
    ```bash
    emcmake cmake -S . -B build-web -DCMAKE_BUILD_TYPE=Release
-   cmake --build build-web --target wisdom-chess-react
+   cmake --build build-web --target wisdom-chess-web-ui
    ```
 
-   This builds the WebAssembly chess engine, runs `npm install` for the
-   React dependencies and builds the production frontend into
-   `src/wisdom-chess/ui/react/dist/`.
+   This builds the WebAssembly chess engine, copies it into
+   `src/wisdom-chess/ui/web/public/`, runs `npm install` and builds the
+   production frontend into `src/wisdom-chess/ui/web/dist/`.
 
 3. **Development server**:
    ```bash
-   cmake --build build-web --target wisdom-chess-react-dev
+   cmake --build build-web --target wisdom-chess-web-ui-dev
    ```
    Starts a development server at `http://localhost:5173`.
 
-`scripts/build-react-wasm.sh` is what CI runs for this build.
+4. **Smoke test**: copy the hashed engine files into `dist/` and play a
+   move in headless Chrome (`CHROME_PATH` names the browser if it is not
+   in a usual place):
+   ```bash
+   scripts/prepare-react-dist.sh build-web src/wisdom-chess/ui/web
+   (cd src/wisdom-chess/ui/web && npm run smoke)
+   ```
+
+`scripts/build-react-wasm.sh` is what CI runs for this build. The
+deployed site is `src/wisdom-chess/ui/web`; the React frontend in
+`src/wisdom-chess/ui/react`, with its `wisdom-chess-react` and
+`wisdom-chess-react-dev` targets, is still built and tested until it is
+removed.
 
 The engine's doctest suites also build under Emscripten and run through
 node, which `emcmake` sets as the cross-compiling emulator. The
-`wisdom-chess-react` target does not build them, so build everything
+`wisdom-chess-web-ui` target does not build them, so build everything
 first:
 
 ```bash
@@ -225,8 +237,8 @@ All are defined in the top-level `CMakeLists.txt`.
 | `WISDOM_CHESS_QML_UI` | `AUTO` | Qt QML UI: `AUTO` builds it if Qt 6 is found, `ON` requires Qt 6, `OFF` disables it |
 | `WISDOM_CHESS_QT_DIR` | empty | Directory of the Qt installation to use |
 | `WISDOM_CHESS_CONSOLE_UI` | `ON` | Build the console game and the UCI engine |
-| `WISDOM_CHESS_REACT_UI` | `ON` | Build the React frontend's WebAssembly engine (Emscripten builds), and its `WebGame` tests in any build with fast tests |
-| `WISDOM_CHESS_REACT_BUILD_INTEGRATED` | `ON` for Emscripten, `OFF` otherwise | Run the Node.js build of the React frontend as part of the CMake build |
+| `WISDOM_CHESS_REACT_UI` | `ON` | Build the web frontends' WebAssembly engine (Emscripten builds), and its `WebGame` tests in any build with fast tests |
+| `WISDOM_CHESS_REACT_BUILD_INTEGRATED` | `ON` for Emscripten, `OFF` otherwise | Run the Node.js builds of the web frontends as part of the CMake build |
 | `WISDOM_CHESS_FAST_TESTS` | `ON` | Build the fast test suite |
 | `WISDOM_CHESS_SLOW_TESTS` | `OFF` | Build the slow test suite (perft, hash collisions) |
 | `WISDOM_CHESS_BUILD_LINTER` | `ON` | Build the C++ style linter and the `lint` target |
@@ -296,10 +308,12 @@ The suites, by the labels and name prefixes `ctest -N` shows:
   `QT_QUICK_BACKEND=software` (plus `QT_QUICK_CONTROLS_STYLE=Fusion` on
   macOS) as `ctest` does. `cmake --build build --target all_qmllint` runs
   Qt's `qmllint` over the QML module, as CI does.
-- **React** (`src/wisdom-chess/ui/react`): `npm test -- --run` runs the
-  vitest suites; `npm run check:wasm-types` checks that the TypeScript
-  types generated from `src/wisdom-chess/ui/wasm/wisdom-chess.idl` are
-  current, and `npm run generate:wasm-types` regenerates them.
+- **Web** (`src/wisdom-chess/ui/web`, and `src/wisdom-chess/ui/react`
+  until it is removed): `npm test -- --run` runs the vitest suites;
+  `npm run check:wasm-types` checks that the TypeScript types generated
+  from `src/wisdom-chess/ui/wasm/wisdom-chess.idl` are current, and
+  `npm run generate:wasm-types` regenerates them. `npm run smoke` in
+  `ui/web` plays a move on the built site in headless Chrome.
 
 The style linter is built with the project and checked in CI:
 

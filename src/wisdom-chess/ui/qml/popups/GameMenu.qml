@@ -33,7 +33,7 @@ Menu {
     }
 
     MenuItem {
-        text: "React Version"
+        text: "Web Version"
         height: Platform.isWebAssembly ? implicitHeight : 0
         visible: Platform.isWebAssembly
         onClicked: {

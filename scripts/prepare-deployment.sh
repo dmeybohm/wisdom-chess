@@ -3,14 +3,14 @@
 # Usage: ./scripts/prepare-deployment.sh <react-dist-dir> <qml-build-dir> <qml-source-dir> <deploy-dir>
 #
 # Parameters:
-#   REACT_DIST_DIR  - React distribution directory (e.g., "src/wisdom-chess/ui/react/dist")
+#   REACT_DIST_DIR  - React distribution directory (e.g., "src/wisdom-chess/ui/web/dist")
 #   QML_BUILD_DIR   - QML CMake build directory (e.g., "build-qml")
 #   QML_SOURCE_DIR  - QML source directory (e.g., "src/wisdom-chess/ui/qml")
 #   DEPLOY_DIR      - Output deployment directory (e.g., "deploy")
 
 set -e
 
-REACT_DIST_DIR="${1:-src/wisdom-chess/ui/react/dist}"
+REACT_DIST_DIR="${1:-src/wisdom-chess/ui/web/dist}"
 QML_BUILD_DIR="${2:-build-qml}"
 QML_SOURCE_DIR="${3:-src/wisdom-chess/ui/qml}"
 DEPLOY_DIR="${4:-deploy}"

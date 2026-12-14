@@ -217,3 +217,32 @@ Not in this branch:
 - Decided: the deploy switches in this branch.
 - Created the branch from `pointer-drag-prototype` with `main` merged
   in. No code yet.
+
+### Session #2
+
+- Built `ui/web` as planned: `app.ts` keeps the state and renders in
+  place, `board.ts` keeps a piece's element by its id, and each dialog
+  is a function that returns its close function. Two files the layout
+  above does not list: `dom.ts`, an `h()` that builds an element from
+  its properties and children, and `test/press.ts`. `lib/Pieces.ts`
+  folded into `lib/wisdom_chess.ts`, whose `pieceIcon()` the promotion
+  dialog shares.
+- `drag.ts` takes a press's square from the element pressed and ignores
+  a board descendant without one. The ported click cases and the
+  promotion-dialog case fail against the prototype's press logic.
+- 73 Vitest cases: the React suites ported case for case, plus the new
+  board-input cases, a cancelled settings dialog, no pause for a draw
+  dialog, engine text not read as markup, and the menu's document
+  listener removed on `destroy()`.
+- `scripts/smoke-test.mjs` passes against `dist/` in about 3 s, and
+  fails within a second on a loader that calls a missing start hook.
+  A touch drag and a tap-tap move on a phone-sized viewport also work.
+- CMake, the loader, the install rule, `web.yml` (deploying `ui/web`,
+  smoke test after verification), Dependabot, the QML "Web Version"
+  item and the docs are done.
+- Found, not fixed: the loader is filled in by a post-build step of
+  `wisdom-chess-web`, so editing `wisdom-chess-load.js.in` does not
+  regenerate it until the engine relinks.
+- Not run: the QML test for the renamed menu item and the C++ linter
+  (no native build in this worktree; the change is one string).
+

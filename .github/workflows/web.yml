@@ -1,4 +1,4 @@
-# React and Qt WASM builds and the Netlify deploy. The linter runs in
+# The web and Qt WASM builds and the Netlify deploy. The linter runs in
 # cmake.yml, whose lint job fails the pull request on its own.
 # See features/2026/09/ci-consolidation.md.
 name: "web"
@@ -31,7 +31,9 @@ jobs:
         with:
           node-version: 22
           cache: 'npm'
-          cache-dependency-path: src/wisdom-chess/ui/react/package-lock.json
+          cache-dependency-path: |
+            src/wisdom-chess/ui/web/package-lock.json
+            src/wisdom-chess/ui/react/package-lock.json
 
       # Install Qt for QML WASM build
       # Qt >= 6.7 WASM packages live under host 'all_os' / target 'wasm'.
@@ -73,36 +75,61 @@ jobs:
           ctest --test-dir build-wasm-tests --output-on-failure -j 4
 
       - name: Install Front-end Dependencies
-        working-directory: src/wisdom-chess/ui/react
+        working-directory: src/wisdom-chess/ui/web
         run: npm ci
 
       - name: Check Generated WASM Types
-        working-directory: src/wisdom-chess/ui/react
+        working-directory: src/wisdom-chess/ui/web
         run: npm run check:wasm-types
 
       - name: Check Front-end Formatting
-        working-directory: src/wisdom-chess/ui/react
+        working-directory: src/wisdom-chess/ui/web
         run: npm run format:check
 
       - name: Test Front-end
-        working-directory: src/wisdom-chess/ui/react
+        working-directory: src/wisdom-chess/ui/web
         run: npm run test -- --run
 
       - name: Build Front-end
-        working-directory: src/wisdom-chess/ui/react
+        working-directory: src/wisdom-chess/ui/web
         run: npm run build
 
-      - name: Prepare React Distribution
-        run: scripts/prepare-react-dist.sh build src/wisdom-chess/ui/react
+      - name: Prepare Front-end Distribution
+        run: scripts/prepare-react-dist.sh build src/wisdom-chess/ui/web
+
+      # The React frontend is checked until it is removed; it is not deployed.
+      - name: Install React Dependencies
+        working-directory: src/wisdom-chess/ui/react
+        run: npm ci
+
+      - name: Check React's Generated WASM Types
+        working-directory: src/wisdom-chess/ui/react
+        run: npm run check:wasm-types
+
+      - name: Check React Formatting
+        working-directory: src/wisdom-chess/ui/react
+        run: npm run format:check
+
+      - name: Test React Front-end
+        working-directory: src/wisdom-chess/ui/react
+        run: npm run test -- --run
+
+      - name: Build React Front-end
+        working-directory: src/wisdom-chess/ui/react
+        run: npm run build
 
       - name: Build QML WASM
         run: scripts/build-qml-wasm.sh build-qml ${{ github.workspace }} ${{ env.QT_ROOT_DIR }}
 
       - name: Prepare Combined Deployment
-        run: scripts/prepare-deployment.sh src/wisdom-chess/ui/react/dist build-qml src/wisdom-chess/ui/qml deploy
+        run: scripts/prepare-deployment.sh src/wisdom-chess/ui/web/dist build-qml src/wisdom-chess/ui/qml deploy
 
       - name: Verify Deployment
         run: scripts/verify-deployment.sh deploy
+
+      - name: Smoke Test Deployment
+        working-directory: src/wisdom-chess/ui/web
+        run: node scripts/smoke-test.mjs ${{ github.workspace }}/deploy
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v7

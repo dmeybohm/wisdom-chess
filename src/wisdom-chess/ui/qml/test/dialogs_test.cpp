@@ -90,8 +90,8 @@ private slots:
         QVERIFY( my_app->buttonWithText (QStringLiteral ("About Wisdom Chess")) != nullptr );
         QCOMPARE( my_app->buttonWithText (QStringLiteral ("Quit")) != nullptr, menuHasQuit() );
 
-        // Only the WebAssembly build links to the React version.
-        QVERIFY( my_app->buttonWithText (QStringLiteral ("React Version")) == nullptr );
+        // Only the WebAssembly build links to the web version.
+        QVERIFY( my_app->buttonWithText (QStringLiteral ("Web Version")) == nullptr );
     }
 
     void aNewGameCanBeDeclined()
