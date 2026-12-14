@@ -42,13 +42,12 @@ else()
     endif()
 endif()
 
-if (EMSCRIPTEN AND WISDOM_CHESS_REACT_UI)
+if (EMSCRIPTEN AND WISDOM_CHESS_WEB_UI)
     add_subdirectory(wasm)
-    add_subdirectory(react)
     add_subdirectory(web)
 endif()
 
 # WebGame needs no Emscripten, so its tests also run in native builds.
-if (WISDOM_CHESS_REACT_UI AND WISDOM_CHESS_FAST_TESTS AND TARGET doctest::doctest)
+if (WISDOM_CHESS_WEB_UI AND WISDOM_CHESS_FAST_TESTS AND TARGET doctest::doctest)
     add_subdirectory(wasm/test)
 endif()

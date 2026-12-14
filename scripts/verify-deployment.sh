@@ -26,8 +26,8 @@ if [ ! -d "$DEPLOY_DIR" ]; then
     exit 1
 fi
 
-# === React verification ===
-echo "--- React Frontend Verification ---"
+# === Web frontend verification ===
+echo "--- Web Frontend Verification ---"
 
 # Check index.html exists
 if [ ! -f "$DEPLOY_DIR/index.html" ]; then
@@ -123,7 +123,7 @@ else
 
     # Verify no netlify.toml in QML directory
     if [ -f "$QML_DIR/netlify.toml" ]; then
-        echo "WARNING: netlify.toml found in QML directory (should use React's)"
+        echo "WARNING: netlify.toml found in QML directory (should use the web frontend's)"
     fi
 fi
 

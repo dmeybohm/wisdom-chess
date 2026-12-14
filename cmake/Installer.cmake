@@ -59,7 +59,7 @@ set(CPACK_PACKAGE_INSTALL_DIRECTORY "Wisdom Chess")
 set(CPACK_PACKAGE_FILE_NAME
     "wisdom-chess-${PROJECT_VERSION}-${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}")
 set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_SOURCE_DIR}/LICENSE")
-# Only the QML app component. Keeps the console binary and the React web
+# Only the QML app component. Keeps the console binary and the web
 # build (installed under the "Unspecified" component) out of the installer.
 set(CPACK_COMPONENTS_ALL Application)
 

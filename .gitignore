@@ -3,13 +3,6 @@ cmake-build-*
 .vs
 .vscode
 CMakeLists.txt.user
-/src/wisdom-chess/ui/react/public/wisdom-chess-web.wasm
-/src/wisdom-chess/ui/react/public/wisdom-chess-web.js
-/src/wisdom-chess/ui/react/public/wisdom-chess-web.ww.js
-/src/wisdom-chess/ui/react/public/wisdom-chess-load.js
-/src/wisdom-chess/ui/react/public/glue.js
-/src/wisdom-chess/ui/react/dist/
-/src/wisdom-chess/ui/react/dev-dist/
 /build*
 
 # Local Netlify folder

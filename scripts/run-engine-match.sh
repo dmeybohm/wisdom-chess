@@ -321,10 +321,12 @@ build_engine() {
         mkdir -p "$src"
         git -C "$REPO_DIR" archive "$commit" | tar -x -C "$src"
 
+        # An older commit names the web option WISDOM_CHESS_REACT_UI.
         if ! {
             cmake -S "$src" -B "$build" \
                 -DCMAKE_BUILD_TYPE=Release \
                 -DWISDOM_CHESS_QML_UI=OFF \
+                -DWISDOM_CHESS_WEB_UI=OFF \
                 -DWISDOM_CHESS_REACT_UI=OFF \
                 -DWISDOM_CHESS_FAST_TESTS=OFF \
                 -DWISDOM_CHESS_SLOW_TESTS=OFF \

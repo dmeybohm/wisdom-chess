@@ -1,16 +1,16 @@
 #!/bin/bash
-# Combine React dist and QML build into deployment directory
-# Usage: ./scripts/prepare-deployment.sh <react-dist-dir> <qml-build-dir> <qml-source-dir> <deploy-dir>
+# Combine the web dist and QML build into deployment directory
+# Usage: ./scripts/prepare-deployment.sh <web-dist-dir> <qml-build-dir> <qml-source-dir> <deploy-dir>
 #
 # Parameters:
-#   REACT_DIST_DIR  - React distribution directory (e.g., "src/wisdom-chess/ui/web/dist")
+#   WEB_DIST_DIR  - Web distribution directory (e.g., "src/wisdom-chess/ui/web/dist")
 #   QML_BUILD_DIR   - QML CMake build directory (e.g., "build-qml")
 #   QML_SOURCE_DIR  - QML source directory (e.g., "src/wisdom-chess/ui/qml")
 #   DEPLOY_DIR      - Output deployment directory (e.g., "deploy")
 
 set -e
 
-REACT_DIST_DIR="${1:-src/wisdom-chess/ui/web/dist}"
+WEB_DIST_DIR="${1:-src/wisdom-chess/ui/web/dist}"
 QML_BUILD_DIR="${2:-build-qml}"
 QML_SOURCE_DIR="${3:-src/wisdom-chess/ui/qml}"
 DEPLOY_DIR="${4:-deploy}"
@@ -19,15 +19,15 @@ QML_HASHED_DIR="$QML_BUILD_DIR/src/wisdom-chess/ui/qml/hashed"
 QML_WASM_ASSETS="$QML_SOURCE_DIR/wasm"
 
 echo "=== Preparing Combined Deployment ==="
-echo "React dist directory: $REACT_DIST_DIR"
+echo "Web dist directory: $WEB_DIST_DIR"
 echo "QML build directory: $QML_BUILD_DIR"
 echo "QML source directory: $QML_SOURCE_DIR"
 echo "Deploy directory: $DEPLOY_DIR"
 echo ""
 
 # Verify source directories
-if [ ! -d "$REACT_DIST_DIR" ]; then
-    echo "Error: React dist directory not found: $REACT_DIST_DIR"
+if [ ! -d "$WEB_DIST_DIR" ]; then
+    echo "Error: Web dist directory not found: $WEB_DIST_DIR"
     exit 1
 fi
 
@@ -41,10 +41,10 @@ echo "Creating deployment directory..."
 mkdir -p "$DEPLOY_DIR"
 mkdir -p "$DEPLOY_DIR/qml"
 
-# Copy React dist as the base
+# Copy the web dist as the base
 echo ""
-echo "Copying React distribution..."
-cp -r "$REACT_DIST_DIR"/* "$DEPLOY_DIR/"
+echo "Copying web distribution..."
+cp -r "$WEB_DIST_DIR"/* "$DEPLOY_DIR/"
 
 # Copy QML build artifacts from hashed/ directory
 echo ""
@@ -70,7 +70,7 @@ for ext in svg webmanifest png ico; do
     done
 done
 
-# Remove QML's netlify.toml if present (use React's)
+# Remove QML's netlify.toml if present (use the web frontend's)
 rm -f "$DEPLOY_DIR/qml/netlify.toml"
 
 echo ""

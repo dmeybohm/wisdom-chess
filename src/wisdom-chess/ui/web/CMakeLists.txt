@@ -1,5 +1,5 @@
 # The web frontend: a Vite package with no runtime dependency.
-if(WISDOM_CHESS_REACT_BUILD_INTEGRATED)
+if(WISDOM_CHESS_WEB_BUILD_INTEGRATED)
     find_program(NODE_EXECUTABLE NAMES node nodejs)
     find_program(NPM_EXECUTABLE NAMES npm)
 
@@ -41,7 +41,7 @@ if(WISDOM_CHESS_REACT_BUILD_INTEGRATED)
 else()
     add_custom_target(
         wisdom-chess-web-ui
-        COMMAND ${CMAKE_COMMAND} -E echo "The web frontend's integrated build is disabled. Enable with -DWISDOM_CHESS_REACT_BUILD_INTEGRATED=ON"
+        COMMAND ${CMAKE_COMMAND} -E echo "The web frontend's integrated build is disabled. Enable with -DWISDOM_CHESS_WEB_BUILD_INTEGRATED=ON"
     )
 endif()
 
@@ -71,7 +71,7 @@ add_custom_target(
 )
 
 # The deployed frontend is the only one installed to share/wisdom-chess/web.
-if(WISDOM_CHESS_REACT_BUILD_INTEGRATED)
+if(WISDOM_CHESS_WEB_BUILD_INTEGRATED)
     install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/dist/
         DESTINATION ${CMAKE_INSTALL_PREFIX}/share/wisdom-chess/web
         OPTIONAL  # Only install if dist directory exists

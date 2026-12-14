@@ -1,7 +1,6 @@
 set(cxxCompilerPath "${CMAKE_CXX_COMPILER}")
 cmake_path(GET cxxCompilerPath PARENT_PATH emsdkPath)
 cmake_path(SET emsdkIdlPath "${emsdkPath}/tools/webidl_binder.py")
-cmake_path(APPEND CMAKE_CURRENT_SOURCE_DIR .. react/public OUTPUT_VARIABLE wisdomChessReactPublicPath)
 
 message("-- cxxCompilerPath=" ${cxxCompilerPath})
 message("-- emsdkPath=" ${emsdkPath})

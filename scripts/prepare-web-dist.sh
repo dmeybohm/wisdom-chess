@@ -1,22 +1,22 @@
 #!/bin/bash
-# Copy hashed WASM files from build to React dist and update loader version
-# Usage: ./scripts/prepare-react-dist.sh <build-dir> <react-dir>
+# Copy hashed WASM files from build to the web dist and update loader version
+# Usage: ./scripts/prepare-web-dist.sh <build-dir> <web-dir>
 #
 # Parameters:
 #   BUILD_DIR  - CMake build directory containing WASM output
-#   REACT_DIR  - React project directory (contains dist/)
+#   WEB_DIR  - Web frontend directory (contains dist/)
 
 set -e
 
 BUILD_DIR="${1:-build}"
-REACT_DIR="${2:-src/wisdom-chess/ui/react}"
+WEB_DIR="${2:-src/wisdom-chess/ui/web}"
 
 HASHED_DIR="$BUILD_DIR/src/wisdom-chess/ui/wasm/hashed"
-DIST_DIR="$REACT_DIR/dist"
+DIST_DIR="$WEB_DIR/dist"
 
-echo "=== Preparing React Distribution ==="
+echo "=== Preparing Web Distribution ==="
 echo "Build directory: $BUILD_DIR"
-echo "React directory: $REACT_DIR"
+echo "Web directory: $WEB_DIR"
 echo "Hashed files source: $HASHED_DIR"
 echo "Distribution target: $DIST_DIR"
 echo ""
@@ -28,7 +28,7 @@ if [ ! -d "$HASHED_DIR" ]; then
 fi
 
 if [ ! -d "$DIST_DIR" ]; then
-    echo "Error: React dist directory not found: $DIST_DIR"
+    echo "Error: Web dist directory not found: $DIST_DIR"
     echo "Did you run 'npm run build' first?"
     exit 1
 fi
@@ -86,6 +86,6 @@ fi
 echo "OK: Loader contains hashed filenames"
 echo ""
 
-echo "=== React distribution ready ==="
+echo "=== Web distribution ready ==="
 echo "Files in $DIST_DIR:"
 ls -la "$DIST_DIR"
