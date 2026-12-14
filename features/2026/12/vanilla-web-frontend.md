@@ -240,9 +240,11 @@ Not in this branch:
 - CMake, the loader, the install rule, `web.yml` (deploying `ui/web`,
   smoke test after verification), Dependabot, the QML "Web Version"
   item and the docs are done.
-- Found, not fixed: the loader is filled in by a post-build step of
-  `wisdom-chess-web`, so editing `wisdom-chess-load.js.in` does not
-  regenerate it until the engine relinks.
+- The loader is filled in by a post-build step of `wisdom-chess-web`,
+  so editing `wisdom-chess-load.js.in` did not regenerate it until the
+  engine relinked. The template and `ProcessWasmFiles.cmake` are now in
+  the target's `LINK_DEPENDS`, as `glue.js` already was, so an edit to
+  either relinks it and the post-build step runs again.
 - Not run: the QML test for the renamed menu item and the C++ linter
   (no native build in this worktree; the change is one string).
 
