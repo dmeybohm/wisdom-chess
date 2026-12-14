@@ -254,6 +254,41 @@ describe('attachBoardDrag', () => {
         expect(options.onDrop).toHaveBeenCalledWith('e2', 'e4')
     })
 
+    const transition = (target: Element, type: string, propertyName = 'transform') =>
+        target.dispatchEvent(new TransitionEvent(type, { bubbles: true, propertyName }))
+
+    it('does not drag while the board turns, and drags again once it stops', () => {
+        transition(board, 'transitionrun')
+        drag('e2', 'e4')
+        expect(options.onDrop).not.toHaveBeenCalled()
+        expect(piece.classList.contains('dragging')).toBe(false)
+
+        transition(board, 'transitionend')
+        drag('e2', 'e4')
+        expect(options.onDrop).toHaveBeenCalledWith('e2', 'e4')
+    })
+
+    it('drags again once the board stops turning part way', () => {
+        transition(board, 'transitionrun')
+        transition(board, 'transitioncancel')
+        drag('e2', 'e4')
+        expect(options.onDrop).toHaveBeenCalledWith('e2', 'e4')
+    })
+
+    it('still clicks while the board turns', () => {
+        transition(board, 'transitionrun')
+        pointer(piece, 'pointerdown', centerOf('e2'))
+        pointer(board, 'pointerup', centerOf('e2'))
+        expect(options.onClick).toHaveBeenCalledWith('e2')
+    })
+
+    it('ignores the transitions of a piece and of other properties', () => {
+        transition(piece, 'transitionrun')
+        transition(board, 'transitionrun', 'opacity')
+        drag('e2', 'e4')
+        expect(options.onDrop).toHaveBeenCalledWith('e2', 'e4')
+    })
+
     it('stops when detached', () => {
         detach()
         drag('e2', 'e4')

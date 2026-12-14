@@ -248,3 +248,14 @@ Not in this branch:
 - Not run: the QML test for the renamed menu item and the C++ linter
   (no native build in this worktree; the change is one string).
 
+
+### Session #3
+
+- A review found that a drop during the board's 850 ms flip could land on
+  the wrong square: `squareAt()` divides the board's bounding rectangle,
+  which is the box around the turning board. `drag.ts` now watches the
+  board's own `transform` transition and, while it runs, lets a press
+  click but not drag. The alternative, `document.elementsFromPoint()`,
+  is right at any angle but does not exist in jsdom. Covered by unit
+  tests, not a browser case: one would have to start a drag part way
+  through a CSS transition.

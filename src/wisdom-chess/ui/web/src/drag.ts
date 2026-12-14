@@ -92,6 +92,15 @@ export function attachBoardDrag(options: BoardDragOptions): () => void {
     const { board } = options
     let press: Press | null = null
 
+    // The square under the pointer comes from the board's rectangle, which
+    // is wrong while the board turns, so a press then only clicks.
+    let rotating = false
+    function onTransition(event: TransitionEvent) {
+        if (event.target === board && event.propertyName === 'transform') {
+            rotating = event.type === 'transitionrun'
+        }
+    }
+
     function squareUnder(event: PointerEvent) {
         return squareAt(board, event.clientX, event.clientY, options.isFlipped())
     }
@@ -109,7 +118,7 @@ export function attachBoardDrag(options: BoardDragOptions): () => void {
         press = {
             pointerId: event.pointerId,
             square,
-            piece: piece && options.canDrag(square) ? piece : null,
+            piece: piece && !rotating && options.canDrag(square) ? piece : null,
             startX: event.clientX,
             startY: event.clientY,
             dragging: false,
@@ -180,11 +189,17 @@ export function attachBoardDrag(options: BoardDragOptions): () => void {
     board.addEventListener('pointermove', onPointerMove)
     board.addEventListener('pointerup', onPointerUp)
     board.addEventListener('pointercancel', onPointerCancel)
+    board.addEventListener('transitionrun', onTransition)
+    board.addEventListener('transitionend', onTransition)
+    board.addEventListener('transitioncancel', onTransition)
 
     return () => {
         board.removeEventListener('pointerdown', onPointerDown)
         board.removeEventListener('pointermove', onPointerMove)
         board.removeEventListener('pointerup', onPointerUp)
         board.removeEventListener('pointercancel', onPointerCancel)
+        board.removeEventListener('transitionrun', onTransition)
+        board.removeEventListener('transitionend', onTransition)
+        board.removeEventListener('transitioncancel', onTransition)
     }
 }
