@@ -254,6 +254,30 @@ describe('attachBoardDrag', () => {
         expect(options.onDrop).toHaveBeenCalledWith('e2', 'e4')
     })
 
+    it('takes a press after one released off the board', () => {
+        const square = addSquare(board, 'e4')
+        const outside = document.createElement('div')
+        document.body.append(outside)
+        pointer(square, 'pointerdown', centerOf('e4'))
+        pointer(outside, 'pointerup', { clientX: 0, clientY: 0 })
+        outside.remove()
+
+        drag('e2', 'e4')
+        expect(options.onDrop).toHaveBeenCalledWith('e2', 'e4')
+        expect(options.onClick).not.toHaveBeenCalled()
+    })
+
+    it('puts back a dragged piece whose release was missed', () => {
+        pointer(piece, 'pointerdown', centerOf('e2'))
+        pointer(board, 'pointermove', centerOf('e4'))
+        pointer(piece, 'pointerdown', centerOf('e4'))
+
+        expect(piece.classList.contains('dragging')).toBe(false)
+        expect(piece.style.translate).toBe('')
+        expect(vi.mocked(options.onDragOver!).mock.calls.at(-1)).toEqual([null])
+        expect(options.onDrop).not.toHaveBeenCalled()
+    })
+
     const transition = (target: Element, type: string, propertyName = 'transform') =>
         target.dispatchEvent(new TransitionEvent(type, { bubbles: true, propertyName }))
 

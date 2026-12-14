@@ -106,6 +106,10 @@ export function attachBoardDrag(options: BoardDragOptions): () => void {
     }
 
     function onPointerDown(event: PointerEvent) {
+        // A pointer pressed again was released where the board did not see it.
+        if (press && event.pointerId === press.pointerId) {
+            cancelPress()
+        }
         if (press || !event.isPrimary || event.button !== 0) {
             return
         }
@@ -174,7 +178,13 @@ export function attachBoardDrag(options: BoardDragOptions): () => void {
     }
 
     function onPointerCancel(event: PointerEvent) {
-        if (!press || event.pointerId !== press.pointerId) {
+        if (press && event.pointerId === press.pointerId) {
+            cancelPress()
+        }
+    }
+
+    function cancelPress() {
+        if (!press) {
             return
         }
         const { piece, dragging } = press

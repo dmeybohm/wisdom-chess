@@ -259,3 +259,10 @@ Not in this branch:
   is right at any angle but does not exist in jsdom. Covered by unit
   tests, not a browser case: one would have to start a drag part way
   through a CSS transition.
+- A second review finding: a mouse press without pointer capture (on an
+  empty square, or on a piece before it drags) released off the board
+  left the press stored, and `drag.ts` then ignored every later press. A
+  new `pointerdown` from the same pointer now cancels a stored press,
+  since a mouse or pen cannot be pressed again without a release. That
+  covers a release anywhere the board does not see, outside the window
+  too, where capturing at the press would not be testable in jsdom.
