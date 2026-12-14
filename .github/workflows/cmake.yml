@@ -315,6 +315,11 @@ jobs:
       # Gradle runs as part of the build and takes its Java from here.
       run: echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
 
+    # Keeps the dependencies the Gradle build fetches, so a run rarely asks
+    # Maven Central, which rate-limits the runners. Saved from main only.
+    - name: Cache Gradle downloads
+      uses: gradle/actions/setup-gradle@v6
+
     - name: Configure CMake
       run: >
         "$QT_ROOT_DIR/bin/qt-cmake" -B ${{ github.workspace }}/build
@@ -361,6 +366,11 @@ jobs:
 
     - name: Use Java 17
       run: echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+
+    # Keeps the dependencies the Gradle build fetches, so a run rarely asks
+    # Maven Central, which rate-limits the runners. Saved from main only.
+    - name: Cache Gradle downloads
+      uses: gradle/actions/setup-gradle@v6
 
     - name: Let the emulator use KVM
       run: |

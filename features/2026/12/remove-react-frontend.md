@@ -38,3 +38,9 @@ one had shipped. This branch is the follow-up that log lists.
   test passes on it; the 88 Vitest cases pass. A native configure still
   adds the `WebGame` tests under `WISDOM_CHESS_WEB_UI`, and their 16
   doctest cases and two fatal cases pass.
+- Not React, but found on this branch's PR: the `android` job failed on
+  429 Too Many Requests from Maven Central while Gradle fetched its
+  dependencies. Both Android jobs now run `gradle/actions/setup-gradle`,
+  which caches Gradle's home for every Gradle run in the job, Qt's
+  wrapper included. It saves the cache from `main` only, so pull
+  requests read it once `main` has run.
