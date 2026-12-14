@@ -1,12 +1,12 @@
 # Keeps the GitHub Actions and the web frontend's npm dependencies
-# current with one pull request a week each.
+# current, checking each once a month.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
   - package-ecosystem: npm
     directory: /src/wisdom-chess/ui/web
     schedule:
-      interval: weekly
+      interval: monthly
