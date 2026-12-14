@@ -1,4 +1,4 @@
-import { h } from './dom'
+import { a, div, img, li, ul } from './dom'
 import WhiteRook from './assets/Chess_rlt45.svg'
 import DownArrow from './assets/bxs-down-arrow.svg'
 import './TopMenu.css'
@@ -10,15 +10,14 @@ export interface TopMenuProps {
 }
 
 function logoAndBrand(isMobile: boolean) {
-    const logo = h(
-        'div',
+    const logo = div(
         { className: `wisdom-chess-logo ${isMobile ? 'is-mobile' : 'is-desktop'}` },
-        h('img', { src: WhiteRook, alt: '', width: 32, height: 32 }),
-        h('div', null, 'Wisdom Chess'),
+        img({ src: WhiteRook, alt: '', width: 32, height: 32 }),
+        div('Wisdom Chess'),
     )
     if (isMobile) {
         logo.append(
-            h('img', {
+            img({
                 className: 'menu-arrow',
                 src: DownArrow,
                 alt: 'Menu',
@@ -44,19 +43,14 @@ export class TopMenu {
     }
 
     constructor(props: TopMenuProps) {
-        const item = (text: string, onclick: () => void) => h('li', null, h('a', { onclick }, text))
+        const item = (text: string, onclick: () => void) => li(a({ onclick }, text))
 
-        this.menu = h(
-            'ul',
+        this.menu = ul(
             { className: 'menu' },
             item('New Game', props.newGameClicked),
             item('Settings', props.settingsClicked),
             item('About', props.aboutClicked),
-            h(
-                'li',
-                null,
-                h('a', { href: '/qml/', target: '_blank', rel: 'noopener' }, 'QML Version'),
-            ),
+            li(a({ href: '/qml/', target: '_blank', rel: 'noopener' }, 'QML Version')),
         )
 
         this.mobileLogo = logoAndBrand(true)
@@ -65,10 +59,9 @@ export class TopMenu {
             this.menu.classList.toggle('is-open')
         })
 
-        this.element = h(
-            'div',
+        this.element = div(
             { className: 'top-menu-container' },
-            h('div', { className: 'top-menu' }, logoAndBrand(false), this.mobileLogo, this.menu),
+            div({ className: 'top-menu' }, logoAndBrand(false), this.mobileLogo, this.menu),
         )
         document.addEventListener('click', this.closeOnClickElsewhere)
     }

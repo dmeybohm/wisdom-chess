@@ -223,8 +223,8 @@ Not in this branch:
 - Built `ui/web` as planned: `app.ts` keeps the state and renders in
   place, `board.ts` keeps a piece's element by its id, and each dialog
   is a function that returns its close function. Two files the layout
-  above does not list: `dom.ts`, an `h()` that builds an element from
-  its properties and children, and `test/press.ts`. `lib/Pieces.ts`
+  above does not list: `dom.ts`, which builds elements, and
+  `test/press.ts`. `lib/Pieces.ts`
   folded into `lib/wisdom_chess.ts`, whose `pieceIcon()` the promotion
   dialog shares.
 - `drag.ts` takes a press's square from the element pressed and ignores
@@ -270,3 +270,9 @@ Not in this branch:
   second finger is not primary and is still ignored. Without the window
   listeners, a stored press on a movable piece started a drag on a later
   hover with no button down.
+- `dom.ts`'s `h('div', props, ...children)` became one function per tag,
+  `div(props, ...children)`, whose properties are optional: a first
+  argument that is a string or a node is a child. It reads close to JSX
+  without a compiler setting, and each function returns its element's
+  own type. Only the tags in use are exported.
+

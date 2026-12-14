@@ -1,4 +1,4 @@
-import { h } from './dom'
+import { button, div, form, h1, input, label } from './dom'
 import { CloseDialog, openModal } from './modal'
 import { SettingsLimits, WebGameSettings, WebPlayer, WisdomChess } from './lib/wisdom_chess'
 import './Settings.css'
@@ -29,10 +29,8 @@ export function openSettingsModal(parent: HTMLElement, props: SettingsModalProps
 
     const playerOptions = (name: 'whitePlayer' | 'blackPlayer') => {
         const option = (player: WebPlayer, value: string, text: string) =>
-            h(
-                'label',
-                null,
-                h('input', {
+            label(
+                input({
                     name,
                     type: 'radio',
                     value,
@@ -43,31 +41,28 @@ export function openSettingsModal(parent: HTMLElement, props: SettingsModalProps
                 }),
                 text,
             )
-        return h(
-            'div',
+        return div(
             { className: 'player-options' },
             option(wisdomChess.Human, 'human', 'Human'),
             option(wisdomChess.ChessEngine, 'computer', 'Computer'),
         )
     }
 
-    const thinkingTimeLabel = h('label', null, thinkingTimeText(settings.thinkingTime))
-    const searchDepthLabel = h('label', null, searchDepthText(settings.searchDepth))
+    const thinkingTimeLabel = label(thinkingTimeText(settings.thinkingTime))
+    const searchDepthLabel = label(searchDepthText(settings.searchDepth))
 
-    const form = h(
-        'form',
+    const settingsForm = form(
         { className: 'settings' },
-        h('div', null, 'White Player'),
+        div('White Player'),
         playerOptions('whitePlayer'),
 
-        h('div', null, 'Black Player'),
+        div('Black Player'),
         playerOptions('blackPlayer'),
 
-        h('div', null, 'Flip Board'),
-        h(
-            'div',
+        div('Flip Board'),
+        div(
             { className: 'flip-board' },
-            h('input', {
+            input({
                 type: 'checkbox',
                 name: 'flipped',
                 checked: flipped,
@@ -77,11 +72,10 @@ export function openSettingsModal(parent: HTMLElement, props: SettingsModalProps
             }),
         ),
 
-        h('div', null, 'Debug Logging'),
-        h(
-            'div',
+        div('Debug Logging'),
+        div(
             { className: 'debug-logging' },
-            h('input', {
+            input({
                 type: 'checkbox',
                 name: 'debugLogging',
                 checked: settings.debugLogging,
@@ -91,12 +85,11 @@ export function openSettingsModal(parent: HTMLElement, props: SettingsModalProps
             }),
         ),
 
-        h('div', null, 'Thinking Time'),
-        h(
-            'div',
+        div('Thinking Time'),
+        div(
             { className: 'thinking-time' },
             thinkingTimeLabel,
-            h('input', {
+            input({
                 type: 'range',
                 name: 'thinkingTime',
                 min: String(props.limits.minThinkingTime),
@@ -109,12 +102,11 @@ export function openSettingsModal(parent: HTMLElement, props: SettingsModalProps
             }),
         ),
 
-        h('div', null, 'Search Depth'),
-        h(
-            'div',
+        div('Search Depth'),
+        div(
             { className: 'search-depth' },
             searchDepthLabel,
-            h('input', {
+            input({
                 type: 'range',
                 name: 'searchDepth',
                 min: String(props.limits.minSearchDepth),
@@ -127,11 +119,9 @@ export function openSettingsModal(parent: HTMLElement, props: SettingsModalProps
             }),
         ),
 
-        h(
-            'div',
+        div(
             { className: 'buttons grid-columns-1-3' },
-            h(
-                'button',
+            button(
                 {
                     type: 'button',
                     className: 'btn-highlight',
@@ -142,9 +132,9 @@ export function openSettingsModal(parent: HTMLElement, props: SettingsModalProps
                 },
                 'Apply',
             ),
-            h('button', { type: 'button', onclick: props.onDismiss }, 'Cancel'),
+            button({ type: 'button', onclick: props.onDismiss }, 'Cancel'),
         ),
     )
 
-    return openModal(parent, h('h1', null, 'Settings'), form)
+    return openModal(parent, h1('Settings'), settingsForm)
 }

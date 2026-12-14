@@ -1,4 +1,4 @@
-import { h } from './dom'
+import { div, img, section } from './dom'
 import { createPromotionDialog } from './promotion_dialog'
 import { Piece, PieceColor, PieceType } from './lib/wisdom_chess'
 import './Board.css'
@@ -25,7 +25,7 @@ const FILES = 'abcdefgh'
  * stays on the board, so a move changes the element's square class.
  */
 export class Board {
-    readonly element = h('section', { className: 'board' })
+    readonly element = section({ className: 'board' })
     private readonly squares = new Map<string, HTMLElement>()
     private readonly pieces = new Map<number, PieceElement>()
     private promotion: { square: string; element: HTMLElement } | null = null
@@ -34,7 +34,7 @@ export class Board {
         for (let row = 0; row < 8; row++) {
             for (let col = 0; col < 8; col++) {
                 const name = FILES[col] + (8 - row)
-                const square = h('div', { className: row % 2 > 0 ? 'square odd' : 'square' })
+                const square = div({ className: row % 2 > 0 ? 'square odd' : 'square' })
                 square.dataset.square = name
                 this.squares.set(name, square)
                 this.element.append(square)
@@ -79,8 +79,8 @@ export class Board {
     }
 
     private addPiece(piece: Piece): PieceElement {
-        const image = h('img', { alt: 'piece', draggable: false })
-        const element = h('div', { className: `piece ${piece.position}` }, image)
+        const image = img({ alt: 'piece', draggable: false })
+        const element = div({ className: `piece ${piece.position}` }, image)
         element.dataset.square = piece.position
         this.element.insertBefore(element, this.promotion?.element ?? null)
         const shown = { element, image, square: piece.position }

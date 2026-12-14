@@ -1,4 +1,4 @@
-import { h } from './dom'
+import { button, div, form, h1, p } from './dom'
 import { CloseDialog, openModal } from './modal'
 import './DrawDialog.css'
 
@@ -12,17 +12,15 @@ export type DrawDialogProps = {
 export function openDrawDialog(parent: HTMLElement, props: DrawDialogProps): CloseDialog {
     return openModal(
         parent,
-        h('h1', null, props.title),
-        h(
-            'form',
+        h1(props.title),
+        form(
             { className: 'draw-dialog' },
-            h('p', null, props.message),
-            h('p', null, 'Do you want to declare a draw?'),
-            h(
-                'div',
+            p(props.message),
+            p('Do you want to declare a draw?'),
+            div(
                 { className: 'buttons' },
-                h('button', { type: 'button', onclick: props.onAccepted }, 'Yes'),
-                h('button', { type: 'button', onclick: props.onDeclined }, 'No'),
+                button({ type: 'button', onclick: props.onAccepted }, 'Yes'),
+                button({ type: 'button', onclick: props.onDeclined }, 'No'),
             ),
         ),
     )

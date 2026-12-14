@@ -1,4 +1,4 @@
-import { h } from './dom'
+import { div } from './dom'
 
 /**
  * Removes an open dialog.
@@ -10,8 +10,8 @@ export type CloseDialog = () => void
  * parent.
  */
 export function openModal(parent: HTMLElement, ...children: Array<Node | string>): CloseDialog {
-    const overlay = h('div', { className: 'modal-overlay' })
-    const frame = h('div', { className: 'modal' }, ...children)
+    const overlay = div({ className: 'modal-overlay' })
+    const frame = div({ className: 'modal' }, ...children)
     parent.append(overlay, frame)
     return () => {
         overlay.remove()

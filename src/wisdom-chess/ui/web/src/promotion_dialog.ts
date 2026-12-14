@@ -1,4 +1,4 @@
-import { h } from './dom'
+import { div, img } from './dom'
 import { PieceColor, PieceType, WisdomChess, pieceIcon } from './lib/wisdom_chess'
 
 /**
@@ -12,7 +12,7 @@ export function createPromotionDialog(
 ): HTMLElement {
     const wisdomChess = WisdomChess()
     const reversed = square.charAt(1) === '1'
-    const dialog = h('div', {
+    const dialog = div({
         className: `piece pawn-promotion-dialog ${square}${reversed ? ' reversed' : ''}`,
     })
 
@@ -23,10 +23,9 @@ export function createPromotionDialog(
         wisdomChess.Bishop,
         wisdomChess.Knight,
     ]) {
-        const choice = h(
-            'div',
+        const choice = div(
             { className: 'pawn-promotion-dialog__piece' },
-            h('img', { alt: 'piece', draggable: false, src: pieceIcon(type, color) }),
+            img({ alt: 'piece', draggable: false, src: pieceIcon(type, color) }),
         )
         choice.addEventListener('click', () => {
             if (selected === choice) {

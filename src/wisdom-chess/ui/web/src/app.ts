@@ -1,4 +1,4 @@
-import { h } from './dom'
+import { button, div, h1, p } from './dom'
 import { Board } from './board'
 import { attachBoardDrag } from './drag'
 import { StatusBar } from './status_bar'
@@ -86,7 +86,7 @@ function reconcile(
  * and updates the page after each change.
  */
 export class App {
-    readonly element = h('div', { className: 'App' })
+    readonly element = div({ className: 'App' })
 
     private game: Game = getCurrentGame()
     private state: GameState
@@ -131,7 +131,7 @@ export class App {
         this.board = new Board(piece => this.handlePromote(piece))
         this.element.append(
             this.topMenu.element,
-            h('div', { className: 'container' }, this.board.element, this.statusBar.element),
+            div({ className: 'container' }, this.board.element, this.statusBar.element),
         )
 
         this.detachDrag = attachBoardDrag({
@@ -361,13 +361,11 @@ export class App {
         this.newGameDialog = reconcile(this.showNewGame, this.newGameDialog, () =>
             openModal(
                 parent,
-                h('h1', null, 'New Game'),
-                h('p', null, 'Start a new Game?'),
-                h(
-                    'div',
+                h1('New Game'),
+                p('Start a new Game?'),
+                div(
                     { className: 'buttons' },
-                    h(
-                        'button',
+                    button(
                         {
                             type: 'button',
                             className: 'btn-highlight',
@@ -375,8 +373,7 @@ export class App {
                         },
                         'Start New Game',
                     ),
-                    h(
-                        'button',
+                    button(
                         {
                             type: 'button',
                             onclick: () => {
