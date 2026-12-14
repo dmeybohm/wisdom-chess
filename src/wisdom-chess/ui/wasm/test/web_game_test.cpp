@@ -6,6 +6,7 @@
 
 #include "wisdom-chess/engine/board.hpp"
 #include "wisdom-chess/ui/wasm/web_game.hpp"
+#include "wisdom-chess/ui/wasm/game_settings.hpp"
 
 using namespace wisdom;
 
@@ -307,4 +308,94 @@ TEST_CASE( "Checkmate is reported" )
     CHECK( fixture.game.getGameStatus() == WebGameStatus::Checkmate );
     CHECK( fixture.game.getInCheck() );
     CHECK( fixture.game.moveNumber == 4 );
+}
+
+TEST_CASE( "A promotion is needed only for a pawn reaching the last rank" )
+{
+    Fixture fixture;
+
+    CHECK( !fixture.game.needsPawnPromotion ("e2", "e4") );
+    CHECK( !fixture.game.needsPawnPromotion ("z9", "e4") );
+    CHECK( !fixture.game.needsPawnPromotion ("e2", "") );
+    CHECK( !fixture.game.needsPawnPromotion (nullptr, "e4") );
+    CHECK( !fixture.game.needsPawnPromotion ("e2", nullptr) );
+}
+
+TEST_CASE( "A game reports the players and id it was created with" )
+{
+    WebGame game { WebPlayer::ChessEngine, WebPlayer::Human, 7 };
+
+    CHECK( game.getGameId() == 7 );
+    CHECK( game.getPlayerOfColor (WebColor::White) == WebPlayer::ChessEngine );
+    CHECK( game.getPlayerOfColor (WebColor::Black) == WebPlayer::Human );
+    CHECK( game.getGameStatus() == WebGameStatus::Playing );
+    CHECK( game.getCurrentTurn() == WebColor::White );
+    CHECK( !game.getInCheck() );
+    CHECK( game.moveNumber == 0 );
+    CHECK( std::string { game.getGameOverStatus() }.empty() );
+}
+
+TEST_CASE( "A game created from settings takes its players and search depth from them" )
+{
+    GameSettings settings { WebPlayer::Human, WebPlayer::ChessEngine, 3, 2 };
+
+    auto game = WebGame::newFromSettings (settings, 4);
+
+    CHECK( game->getGameId() == 4 );
+    CHECK( game->getPlayerOfColor (WebColor::White) == WebPlayer::Human );
+    CHECK( game->getPlayerOfColor (WebColor::Black) == WebPlayer::ChessEngine );
+    CHECK( game->getMaxDepth() == 4 );
+    CHECK( game->getPieceList().length == 32 );
+}
+
+TEST_CASE( "New settings change the players and search depth of a game in progress" )
+{
+    Fixture fixture;
+    fixture.play ("e2", "e4");
+
+    fixture.game.setSettings (GameSettings { WebPlayer::ChessEngine, WebPlayer::Human, 5, 3 });
+
+    CHECK( fixture.game.getPlayerOfColor (WebColor::White) == WebPlayer::ChessEngine );
+    CHECK( fixture.game.getPlayerOfColor (WebColor::Black) == WebPlayer::Human );
+    CHECK( fixture.game.getMaxDepth() == 6 );
+    CHECK( fixture.game.moveNumber == 1 );
+    CHECK( fixture.game.getCurrentTurn() == WebColor::Black );
+    fixture.checkPieceList();
+}
+
+TEST_CASE( "A threefold repetition is a draw when either side claims it" )
+{
+    Fixture fixture;
+    for (int i = 0; i < 2; i++)
+        fixture.playAll ({ { "g1", "f3" }, { "g8", "f6" }, { "f3", "g1" }, { "f6", "g8" } });
+
+    REQUIRE( fixture.game.getGameStatus() == WebGameStatus::ThreefoldRepetitionReached );
+    const auto type = WebDrawByRepetitionType::ThreefoldRepetition;
+
+    SUBCASE( "Nothing is decided until both have answered" )
+    {
+        fixture.game.setHumanDrawStatus (type, WebColor::White, true);
+
+        CHECK( fixture.game.getGameStatus() == WebGameStatus::ThreefoldRepetitionReached );
+    }
+
+    SUBCASE( "One accepts" )
+    {
+        fixture.game.setHumanDrawStatus (type, WebColor::White, false);
+        fixture.game.setComputerDrawStatus (type, WebColor::Black, true);
+
+        CHECK( fixture.game.getGameStatus() == WebGameStatus::ThreefoldRepetitionAccepted );
+        CHECK( std::string { fixture.game.getGameOverStatus() }.find ("Threefold repetition")
+               != std::string::npos );
+    }
+
+    SUBCASE( "Both decline" )
+    {
+        fixture.game.setHumanDrawStatus (type, WebColor::White, false);
+        fixture.game.setComputerDrawStatus (type, WebColor::Black, false);
+
+        CHECK( fixture.game.getGameStatus() == WebGameStatus::Playing );
+        CHECK( std::string { fixture.game.getGameOverStatus() }.empty() );
+        fixture.play ("e2", "e4");
+    }
 }
