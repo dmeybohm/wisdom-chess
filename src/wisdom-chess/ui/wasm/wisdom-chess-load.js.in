@@ -62,5 +62,9 @@ Promise.all([
 function afterWisdomChessModuleLoaded(WisdomChessWeb) {
 	window.wisdomChessWeb = WisdomChessWeb
 	window.wisdomChessGameModel = new WisdomChessWeb.GameModel()
-	window.startReact()
+	if (window.startWisdomChess) {
+		window.startWisdomChess()
+	} else {
+		window.startReact()
+	}
 }

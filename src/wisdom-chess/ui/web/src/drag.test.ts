@@ -11,6 +11,14 @@ function makeBoard(): HTMLElement {
     return board
 }
 
+function addSquare(board: HTMLElement, square: string): HTMLElement {
+    const element = document.createElement('div')
+    element.className = 'square'
+    element.dataset.square = square
+    board.append(element)
+    return element
+}
+
 function addPiece(board: HTMLElement, square: string): HTMLElement {
     const piece = document.createElement('div')
     piece.className = `piece ${square}`
@@ -161,9 +169,38 @@ describe('attachBoardDrag', () => {
     })
 
     it('clicks an empty square', () => {
-        pointer(board, 'pointerdown', centerOf('e4'))
+        const square = addSquare(board, 'e4')
+        pointer(square, 'pointerdown', centerOf('e4'))
         pointer(board, 'pointerup', centerOf('e4'))
         expect(options.onClick).toHaveBeenCalledWith('e4')
+    })
+
+    it('takes the square from the element pressed, not from its position', () => {
+        const square = addSquare(board, 'a1')
+        board.getBoundingClientRect = () => new DOMRect(0, 0, 0, 0)
+        pointer(square, 'pointerdown', centerOf('h8'))
+        pointer(board, 'pointerup', centerOf('h8'))
+        expect(options.onClick).toHaveBeenCalledWith('a1')
+    })
+
+    it('ignores a press on a board descendant with no square', () => {
+        const dialog = document.createElement('div')
+        dialog.className = 'piece pawn-promotion-dialog e8'
+        dialog.append(document.createElement('img'))
+        board.append(dialog)
+
+        pointer(dialog.firstElementChild!, 'pointerdown', centerOf('e8'))
+        pointer(board, 'pointermove', centerOf('e6'))
+        pointer(board, 'pointerup', centerOf('e6'))
+        expect(options.onClick).not.toHaveBeenCalled()
+        expect(options.onDrop).not.toHaveBeenCalled()
+        expect(dialog.classList.contains('dragging')).toBe(false)
+    })
+
+    it('ignores a press on the board itself', () => {
+        pointer(board, 'pointerdown', centerOf('e4'))
+        pointer(board, 'pointerup', centerOf('e4'))
+        expect(options.onClick).not.toHaveBeenCalled()
     })
 
     it('does not drag a piece that may not move', () => {

@@ -1,0 +1,79 @@
+body {
+    background: #c7c7c7;
+}
+
+.board {
+    user-select: none;
+    -webkit-user-select: none;
+    display: grid;
+    box-sizing: content-box;
+    grid-template-columns: repeat(8, var(--square-size));
+    grid-template-rows: repeat(8, var(--square-size));
+    border: var(--border-size) solid #ddd;
+    border-radius: 3px;
+    position: relative;
+    margin-bottom: var(--item-spacing);
+    transition: transform 850ms ease-out;
+}
+
+.board.flipped {
+    transform: rotate(180deg);
+}
+
+.square {
+    background: var(--square-background);
+    width: var(--square-size);
+    height: var(--square-size);
+}
+
+/* A finger on a piece drags it instead of scrolling the page. */
+.piece {
+    touch-action: none;
+    position: absolute;
+    top: var(--border-size);
+    left: var(--border-size);
+    width: var(--square-size);
+    height: var(--square-size);
+}
+
+.piece:not(.dragging) {
+    transition:
+        transform 560ms ease-in-out 520ms,
+        background-color 70ms,
+        top ease-in-out 160ms,
+        left ease-in-out 160ms,
+        translate ease-in-out 160ms;
+}
+
+.piece.dragging {
+    z-index: 1;
+    cursor: grabbing;
+}
+
+.square.drag-over {
+    box-shadow: inset 0 0 0 3px var(--square-focused);
+}
+
+.piece.focused.piece.focused {
+    background: var(--square-focused);
+}
+
+.board.flipped .piece {
+    transform: rotate(180deg);
+}
+
+.piece img {
+    width: var(--square-size);
+    height: var(--square-size);
+}
+
+.square:nth-child(odd) {
+    background: #fafafa;
+}
+
+.square.odd:nth-child(odd) {
+    background: var(--square-background);
+}
+.square.odd:nth-child(even) {
+    background: #fafafa;
+}

@@ -1,7 +1,7 @@
 export interface BoardDragOptions {
     /**
-     * The board element. A piece is a descendant with the class `piece` and
-     * its square in `data-square`.
+     * The board element. A square or a piece is a descendant with its square
+     * in `data-square`, and a piece also has the class `piece`.
      */
     board: HTMLElement
 
@@ -100,11 +100,12 @@ export function attachBoardDrag(options: BoardDragOptions): () => void {
         if (press || !event.isPrimary || event.button !== 0) {
             return
         }
-        const piece = (event.target as Element).closest<HTMLElement>('.piece')
-        const square = piece?.dataset.square ?? squareUnder(event)
-        if (!square) {
+        const pressed = (event.target as Element).closest<HTMLElement>('[data-square]')
+        if (!pressed || !board.contains(pressed)) {
             return
         }
+        const square = pressed.dataset.square!
+        const piece = pressed.classList.contains('piece') ? pressed : null
         press = {
             pointerId: event.pointerId,
             square,

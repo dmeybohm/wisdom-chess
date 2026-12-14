@@ -2,9 +2,9 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
     server: {
-        fs: {
-            // The prototype borrows the React frontend's stylesheets and piece images.
-            allow: ['..'],
+        headers: {
+            'Cross-Origin-Opener-Policy': 'same-origin',
+            'Cross-Origin-Embedder-Policy': 'require-corp',
         },
     },
     test: {
