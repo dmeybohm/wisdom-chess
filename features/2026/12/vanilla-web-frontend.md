@@ -171,14 +171,15 @@ runs it locally against `dist/` after `prepare-react-dist.sh`.
   hashed WASM files and `glue.js` into `ui/web/public`.
   `wisdom-chess-web` is already the WASM executable's name.
 - Only one frontend installs to `share/wisdom-chess/web`, the one that
-  is deployed. That is `ui/web` once the deploy switches, so its
-  `install()` rule is added and `ui/react`'s is removed in the same
+  is deployed. That is `ui/web`, so its `install()` rule is added and `ui/react`'s is removed in the same
   commit; two rules for one destination would mix the two `dist/`
   directories.
 - Both frontends stay under `WISDOM_CHESS_REACT_UI` and
   `WISDOM_CHESS_REACT_BUILD_INTEGRATED` for now. Renaming the options
   touches the installer workflow and several scripts, and belongs with
   the removal.
+- The deploy switches to `ui/web` in this branch, not with the removal,
+  so `ui/react` is still in the tree to go back to.
 - `web.yml` runs the type check, format check, tests and build for
   `ui/web`, and the deploy steps take `ui/web/dist`. The React steps
   stay until the directory is removed. `prepare-react-dist.sh` and
@@ -203,8 +204,6 @@ Not in this branch:
 
 ## Open questions
 
-- Whether the deploy should switch in this branch, as planned above, or
-  together with the removal.
 - Whether a drop that needs a promotion should leave the pawn on the
   promotion square under the dialog, not slide it back.
 
@@ -215,5 +214,6 @@ Not in this branch:
 - Read the prototype and the React frontend, and wrote this plan.
 - Review of the plan added the single install destination and the
   deployed-page smoke test.
+- Decided: the deploy switches in this branch.
 - Created the branch from `pointer-drag-prototype` with `main` merged
   in. No code yet.
