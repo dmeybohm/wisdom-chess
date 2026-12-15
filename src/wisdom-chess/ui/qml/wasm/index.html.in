@@ -47,6 +47,10 @@
           try {
               status.innerHTML = "Loading...";
               await qtLoad({
+                  // The WASM keeps its name, so its hash goes in the query.
+                  locateFile: path => path === 'WisdomChessQml.wasm'
+                      ? path + '?v=@QML_WASM_HASH@'
+                      : path,
                   qt: {
                       onLoaded: () => {
                           spinner.style.display = 'none';
