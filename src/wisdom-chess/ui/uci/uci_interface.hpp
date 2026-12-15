@@ -11,6 +11,7 @@
 #include "wisdom-chess/engine/move.hpp"
 #include "wisdom-chess/engine/move_timer.hpp"
 #include "wisdom-chess/engine/transposition_table.hpp"
+#include "wisdom-chess/lib/channel.hpp"
 
 namespace wisdom
 {
@@ -29,16 +30,41 @@ namespace wisdom
         int move_overhead_ms = Default_Move_Overhead_Ms;
     };
 
+    /**
+     * Something for the UCI command loop to act on: a line from the GUI, a
+     * line the search wants written to the GUI, or the end of the input.
+     */
+    struct UciEvent
+    {
+        enum class Kind
+        {
+            Command,
+            Output,
+            EndOfInput,
+        };
+
+        Kind kind;
+        string text;
+    };
+
     class UciInterface
     {
     public:
-        UciInterface();
+        UciInterface (nonnull<std::istream> input, nonnull<std::ostream> output);
         ~UciInterface();
+
+        UciInterface (const UciInterface&) = delete;
+        auto operator= (const UciInterface&) -> UciInterface& = delete;
 
         void run();
 
     private:
+        // The reader thread: sends each line of input to the command loop,
+        // up to "quit" or the end of the input.
+        void readInput();
+
         void processCommand (const string& line);
+        void writeLine (const string& line);
         void handleUci();
         void handleIsReady();
         void handleNewGame();
@@ -84,6 +110,14 @@ namespace wisdom
             Stop,
             Cancel,
         };
+
+        nonnull<std::istream> my_input;
+
+        // Written only by the command loop.
+        nonnull<std::ostream> my_output;
+
+        // What the reader and search threads send to the command loop.
+        Channel<UciEvent> my_events;
 
         // The search thread searches a copy; the main thread touches this
         // only after waitForSearchThread().

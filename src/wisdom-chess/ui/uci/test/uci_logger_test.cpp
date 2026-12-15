@@ -99,7 +99,7 @@ TEST_CASE( "A failing standard output does not escape the UCI emergency logger" 
 
     CHECK( cerr.captured.str() == "fatal\n" );
 
-    // The failure must not leave the emergency path locked out.
+    // The failure must not leave the emergency path broken.
     {
         CapturedStream cout { &std::cout };
         logEmergency ("again");

@@ -1,10 +1,12 @@
 # General-purpose code the engine and the frontends are built on: the
 # standard-type aliases, the contract checks, the named conversions, the
-# compact optional, the pointer types, the logger and the string helpers.
+# compact optional, the pointer types, the logger, the string helpers and a
+# channel between threads.
 # Nothing here knows about chess.
 
 add_library(wisdom-chess-lib STATIC
         cast.hpp
+        channel.hpp
         error.hpp
         expected.hpp
         logger.hpp
