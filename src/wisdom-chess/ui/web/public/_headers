@@ -13,11 +13,13 @@
 /sw.js
   Cache-Control: no-cache
 
-# Hashed WASM and JS files: immutable long cache
-/*.*.wasm
+# Hashed files: immutable long cache. Name them by prefix: Netlify does not
+# take the dots in a pattern such as /*.*.js literally, so that one matched
+# every JS file, sw.js included.
+/assets/*
   Cache-Control: public, max-age=31536000, immutable
 
-/*.*.js
+/wisdom-chess-web.*
   Cache-Control: public, max-age=31536000, immutable
 
 # QML files: use query params for cache busting
