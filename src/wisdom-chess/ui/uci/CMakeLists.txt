@@ -16,6 +16,7 @@ endif()
 
 if (WISDOM_CHESS_CONSOLE_UI AND WISDOM_CHESS_FAST_TESTS AND TARGET doctest::doctest)
     add_executable(wisdom-chess-uci-tests
+        test/uci_interface_test.cpp
         test/uci_logger_test.cpp
         test/test_main.cpp
         uci_interface.cpp

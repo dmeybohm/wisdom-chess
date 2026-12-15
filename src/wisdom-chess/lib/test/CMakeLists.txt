@@ -2,6 +2,7 @@ if (WISDOM_CHESS_FAST_TESTS)
 
     add_executable(wisdom-chess-lib-tests
         cast_test.cpp
+        channel_test.cpp
         contract_test.cpp
         logger_test.cpp
         optional_test.cpp

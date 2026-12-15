@@ -1,6 +1,5 @@
 #include <algorithm>
 #include <chrono>
-#include <mutex>
 #include <random>
 
 #include "wisdom-chess/ui/uci/uci_interface.hpp"
@@ -13,50 +12,35 @@ namespace wisdom
 {
     namespace
     {
-        std::timed_mutex output_mutex;
-
-        // The search thread and the command loop both write to stdout, so
-        // each line is written whole under a lock.
-        void sendLine (const string& line)
+        // Every line of the message as its own line with the prefix, so that
+        // a message spanning lines keeps its UCI prefix on each. The last
+        // line has no newline.
+        [[nodiscard]] auto
+        prefixLines (string_view prefix, string_view message)
+            -> string
         {
-            std::lock_guard<std::timed_mutex> lock { output_mutex };
-            std::cout << line << "\n";
-            std::cout.flush();
-        }
-
-        // Writes every line of the message as its own line with the prefix,
-        // under the output lock, so that a message spanning lines keeps its
-        // UCI prefix on each.
-        void sendPrefixedLines (string_view prefix, string_view message)
-        {
-            std::lock_guard<std::timed_mutex> lock { output_mutex };
-
             if (!message.empty() && message.back() == '\n')
                 message.remove_suffix (1);
 
+            string result;
             while (true)
             {
                 auto line_end = message.find ('\n');
-                std::cout << prefix << message.substr (0, line_end) << '\n';
+                result += prefix;
+                result += message.substr (0, line_end);
 
                 if (line_end == string_view::npos)
                     break;
+                result += '\n';
                 message.remove_prefix (line_end + 1);
             }
-            std::cout.flush();
+            return result;
         }
 
-        // How long a fatal message waits for the output lock. The process is
-        // about to abort, so it must not hang behind a writer that is blocked.
-        constexpr auto Emergency_Output_Lock_Wait = chrono::milliseconds { 250 };
-
-        // Writes every line of the message as its own "info string", under the
-        // output lock when it can be had in time, and without allocating.
+        // Writes every line of the message to standard output as its own
+        // "info string", without allocating.
         void sendEmergencyLines (string_view message)
         {
-            std::unique_lock<std::timed_mutex> lock { output_mutex, std::defer_lock };
-            [[maybe_unused]] bool locked = lock.try_lock_for (Emergency_Output_Lock_Wait);
-
             if (!message.empty() && message.back() == '\n')
                 message.remove_suffix (1);
 
@@ -70,6 +54,19 @@ namespace wisdom
                 message.remove_prefix (line_end + 1);
             }
             std::cout.flush();
+        }
+
+        void sendEmergencyLinesNoexcept (string_view message) noexcept
+        {
+            // The process is ending; a stream that fails must not stop the
+            // message reaching the other sinks.
+            try
+            {
+                sendEmergencyLines (message);
+            }
+            catch (...)
+            {
+            }
         }
 
         // The GUI decides when a game is drawn, and does not say by what
@@ -99,6 +96,8 @@ namespace wisdom
             return *(moves.begin() + pick (rng));
         }
 
+        // Writes to standard output directly, for when no command loop runs
+        // or the process is ending.
         class UciLogger : public Logger
         {
         public:
@@ -110,30 +109,71 @@ namespace wisdom
             void debug (const string& output) noexcept override
             {
                 if (my_debug_enabled)
-                    sendPrefixedLines ("info string ", output);
+                    write ("info string ", output);
             }
 
             void info (const string& output) noexcept override
             {
-                sendPrefixedLines ("info ", output);
+                write ("info ", output);
             }
 
             void emergency (string_view output) noexcept override
             {
-                // The process is ending; a stream that fails must not stop the
-                // message reaching the other sinks.
-                try
-                {
-                    sendEmergencyLines (output);
-                }
-                catch (...)
-                {
-                }
+                sendEmergencyLinesNoexcept (output);
+            }
+
+        private:
+            static void write (string_view prefix, string_view output) noexcept
+            {
+                std::cout << prefixLines (prefix, output) << '\n';
+                std::cout.flush();
+            }
+
+            bool my_debug_enabled;
+        };
+
+        // Sends the search's lines to the command loop, which writes them.
+        class SearchLogger : public Logger
+        {
+        public:
+            SearchLogger (bool debug_enabled, nonnull<Channel<UciEvent>> events)
+                : my_debug_enabled { debug_enabled }
+                , my_events { events }
+            {
+            }
+
+            void debug (const string& output) noexcept override
+            {
+                if (my_debug_enabled)
+                    my_events->send ({ UciEvent::Kind::Output, prefixLines ("info string ", output) });
+            }
+
+            void info (const string& output) noexcept override
+            {
+                my_events->send ({ UciEvent::Kind::Output, prefixLines ("info ", output) });
+            }
+
+            // The command loop may be what is stuck, so this does not wait
+            // for it.
+            void emergency (string_view output) noexcept override
+            {
+                sendEmergencyLinesNoexcept (output);
             }
 
         private:
             bool my_debug_enabled;
+            nonnull<Channel<UciEvent>> my_events;
         };
+
+        [[nodiscard]] auto
+        isQuit (const string& line)
+            -> bool
+        {
+            std::istringstream words { line };
+            string first;
+            words >> first;
+            return first == "quit";
+        }
 
         auto
         findTokenValue (const vector<string>& tokens, const string& name)
@@ -203,8 +243,10 @@ namespace wisdom
         }
     }
 
-    UciInterface::UciInterface()
-        : my_game { withExternalArbiter (Game::createStandardGame()) }
+    UciInterface::UciInterface (nonnull<std::istream> input, nonnull<std::ostream> output)
+        : my_input { input }
+        , my_output { output }
+        , my_game { withExternalArbiter (Game::createStandardGame()) }
         , my_logger { makeNullLogger() }
         , my_transposition_table { TranspositionTable::fromMegabytes (my_settings.hash_size_mb) }
     {
@@ -227,11 +269,58 @@ namespace wisdom
 
     void UciInterface::run()
     {
-        string line;
-        while (!my_quit_requested && std::getline (std::cin, line))
+        // Every write flushes, so reading need not, and the reader thread
+        // must not touch the output.
+        my_input->tie (nullptr);
+        std::thread reader { [this]() { readInput(); } };
+
+        while (!my_quit_requested)
         {
-            processCommand (line);
+            auto event = my_events.receive();
+            switch (event.kind)
+            {
+                case UciEvent::Kind::Command:
+                    processCommand (event.text);
+                    break;
+                case UciEvent::Kind::Output:
+                    writeLine (event.text);
+                    break;
+                case UciEvent::Kind::EndOfInput:
+                    handleQuit();
+                    break;
+            }
         }
+
+        // The reader stops at "quit" or the end of the input, one of which
+        // ended the loop.
+        reader.join();
+
+        // What the search sent before it was joined, such as the bestmove
+        // that a "stop" before "quit" owes.
+        while (auto event = my_events.tryReceive())
+        {
+            if (event->kind == UciEvent::Kind::Output)
+                writeLine (event->text);
+        }
+    }
+
+    void UciInterface::readInput()
+    {
+        string line;
+        while (std::getline (*my_input, line))
+        {
+            bool quit = isQuit (line);
+            my_events.send ({ UciEvent::Kind::Command, std::move (line) });
+            if (quit)
+                return;
+        }
+        my_events.send ({ UciEvent::Kind::EndOfInput, {} });
+    }
+
+    void UciInterface::writeLine (const string& line)
+    {
+        *my_output << line << '\n';
+        my_output->flush();
     }
 
     void UciInterface::processCommand (const string& line)
@@ -285,15 +374,15 @@ namespace wisdom
 
     void UciInterface::handleUci()
     {
-        sendLine ("id name Wisdom Chess");
-        sendLine ("id author Dave Meybohm");
+        writeLine ("id name Wisdom Chess");
+        writeLine ("id author Dave Meybohm");
         sendEngineInfo();
-        sendLine ("uciok");
+        writeLine ("uciok");
     }
 
     void UciInterface::handleIsReady()
     {
-        sendLine ("readyok");
+        writeLine ("readyok");
     }
 
     void UciInterface::handleNewGame()
@@ -325,7 +414,7 @@ namespace wisdom
             vector<string> fields { tokens.begin() + 2, moves_it };
             if (fields.size() < 4 || fields.size() > 6)
             {
-                sendLine ("info string Invalid FEN: expected 4 to 6 fields");
+                writeLine ("info string Invalid FEN: expected 4 to 6 fields");
                 return;
             }
             if (fields.size() == 4)
@@ -337,7 +426,7 @@ namespace wisdom
             auto fen_game = Game::tryCreateGameFromFen (fen_string);
             if (!fen_game.has_value())
             {
-                sendLine ("info string Invalid FEN: " + fen_string + " (" + fen_game.error().message + ")");
+                writeLine ("info string Invalid FEN: " + fen_string + " (" + fen_game.error().message + ")");
                 return;
             }
             new_game = std::move (*fen_game);
@@ -430,7 +519,7 @@ namespace wisdom
                     game.setSearchTimeout (search_time);
                 game.setPeriodicFunction (buildNotifier());
 
-                auto logger = makeUciLogger (debug_mode);
+                auto logger = std::make_shared<SearchLogger> (debug_mode, &my_events);
                 auto best_move = game.findBestMove (logger, table);
 
                 // A cancelled search was superseded, so its answer is not wanted.
@@ -524,10 +613,10 @@ namespace wisdom
 
     void UciInterface::sendEngineInfo()
     {
-        sendLine ("option name Hash type spin default 16 min 1 max 1024");
-        sendLine ("option name Depth type spin default " + std::to_string (Default_Max_Depth)
+        writeLine ("option name Hash type spin default 16 min 1 max 1024");
+        writeLine ("option name Depth type spin default " + std::to_string (Default_Max_Depth)
                   + " min 1 max " + std::to_string (Max_Search_Depth));
-        sendLine ("option name Move Overhead type spin default "
+        writeLine ("option name Move Overhead type spin default "
                   + std::to_string (UciSettings::Default_Move_Overhead_Ms)
                   + " min 0 max " + std::to_string (UciSettings::Max_Move_Overhead_Ms));
     }
@@ -544,14 +633,14 @@ namespace wisdom
             auto move = parseUciMove (*game, *it);
             if (!move.has_value())
             {
-                sendLine ("info string Unparseable move in position: " + *it);
+                writeLine ("info string Unparseable move in position: " + *it);
                 return false;
             }
 
             auto legal_moves = game->getLegalMoves();
             if (std::find (legal_moves.begin(), legal_moves.end(), *move) == legal_moves.end())
             {
-                sendLine ("info string Illegal move in position: " + *it);
+                writeLine ("info string Illegal move in position: " + *it);
                 return false;
             }
 
@@ -613,7 +702,10 @@ namespace wisdom
 
     void UciInterface::sendBestMove (const optional<Move>& move)
     {
-        sendLine ("bestmove " + (move ? moveToUci (*move) : string { "0000" }));
+        my_events.send ({
+            UciEvent::Kind::Output,
+            "bestmove " + (move ? moveToUci (*move) : string { "0000" })
+        });
     }
 
     auto
